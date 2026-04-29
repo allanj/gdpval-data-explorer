@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GDPval Data Explorer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">OpenAI GDPval</p>
+        <h1>Dataset Explorer</h1>
+      </div>
+      <div class="top-actions" role="group" aria-label="View">
+        <button class="view-button active" data-view="overview" type="button">Overview</button>
+        <button class="view-button" data-view="finance" type="button">Finance</button>
+        <button class="view-button" data-view="tasks" type="button">Tasks</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="metrics" aria-label="Dataset metrics">
+        <article class="metric">
+          <span>Total tasks</span>
+          <strong id="metric-tasks">--</strong>
+        </article>
+        <article class="metric">
+          <span>Sectors</span>
+          <strong id="metric-sectors">--</strong>
+        </article>
+        <article class="metric">
+          <span>Occupations</span>
+          <strong id="metric-occupations">--</strong>
+        </article>
+        <article class="metric finance-metric">
+          <span>Finance tasks</span>
+          <strong id="metric-finance">--</strong>
+        </article>
+      </section>
+
+      <section class="view-section active" id="overview-view">
+        <div class="two-column">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Coverage</p>
+                <h2>Tasks by Sector</h2>
+              </div>
+              <span class="pill" id="sector-total">0 sectors</span>
+            </div>
+            <div id="sector-chart" class="chart" aria-label="Sector task counts"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Artifacts</p>
+                <h2>File Type Mix</h2>
+              </div>
+              <span class="pill">references + deliverables</span>
+            </div>
+            <div id="file-chart" class="chart compact-chart" aria-label="File type counts"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Occupations</p>
+              <h2>Task Load and Rubric Depth</h2>
+            </div>
+          </div>
+          <div id="occupation-grid" class="occupation-grid"></div>
+        </section>
+      </section>
+
+      <section class="view-section" id="finance-view" hidden>
+        <div class="finance-band">
+          <div>
+            <p class="eyebrow">Focus Sector</p>
+            <h2>Finance and Insurance</h2>
+          </div>
+          <div class="finance-stats" id="finance-stats"></div>
+        </div>
+
+        <div class="two-column finance-layout">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Finance occupations</p>
+                <h2>Five Tasks per Role</h2>
+              </div>
+            </div>
+            <div id="finance-occupation-chart" class="chart"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Finance files</p>
+                <h2>Artifact Formats</h2>
+              </div>
+            </div>
+            <div id="finance-file-chart" class="chart compact-chart"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Finance task explorer</p>
+              <h2>Prompts, Files, and Rubrics</h2>
+            </div>
+            <select id="finance-occupation-filter" aria-label="Filter finance occupation">
+              <option value="all">All finance occupations</option>
+            </select>
+          </div>
+          <div id="finance-tasks" class="task-list"></div>
+        </section>
+      </section>
+
+      <section class="view-section" id="tasks-view" hidden>
+        <section class="filters" aria-label="Task filters">
+          <label>
+            Sector
+            <select id="sector-filter">
+              <option value="all">All sectors</option>
+            </select>
+          </label>
+          <label>
+            Occupation
+            <select id="occupation-filter">
+              <option value="all">All occupations</option>
+            </select>
+          </label>
+          <label class="search-field">
+            Search
+            <input id="search-input" type="search" placeholder="prompt, sector, occupation, file" />
+          </label>
+        </section>
+        <div class="result-line" id="result-line"></div>
+        <div id="task-list" class="task-list"></div>
+      </section>
+    </main>
+
+    <dialog id="task-dialog" class="task-dialog">
+      <form method="dialog">
+        <button class="close-button" type="submit" aria-label="Close">Close</button>
+      </form>
+      <div id="dialog-content"></div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
