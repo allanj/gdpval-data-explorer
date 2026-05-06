@@ -33,6 +33,46 @@ function signedScore(value) {
   return formatNumber(number);
 }
 
+function rubricDistributionRows(task) {
+  return Object.entries(task.rubricScoreCounts || {})
+    .map(([score, count]) => ({ score: Number(score), count: Number(count) }))
+    .filter((row) => Number.isFinite(row.score) && Number.isFinite(row.count))
+    .sort((a, b) => a.score - b.score);
+}
+
+function renderRubricDistribution(task, options = {}) {
+  const rows = rubricDistributionRows(task);
+  if (!rows.length) return "";
+
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
+  const max = Math.max(...rows.map((row) => row.count), 1);
+  const compact = options.compact ?? false;
+  const caption = options.caption ?? "Score to item count";
+
+  return `
+    <figure class="rubric-figure ${compact ? "compact" : ""}">
+      <figcaption>${escapeHtml(caption)}</figcaption>
+      <div class="rubric-bars">
+        ${rows
+          .map((row) => {
+            const width = Math.max((row.count / max) * 100, 5);
+            const share = Math.round((row.count / total) * 100);
+            return `
+              <div class="rubric-dist-row ${row.score < 0 ? "negative" : ""}" title="${signedScore(row.score)}: ${plural(row.count, "item")}">
+                <span class="rubric-dist-score">${signedScore(row.score)}</span>
+                <span class="rubric-dist-track" aria-hidden="true">
+                  <span class="rubric-dist-fill" style="width:${width}%"></span>
+                </span>
+                <span class="rubric-dist-count">${formatNumber(row.count)}${compact ? "" : ` (${share}%)`}</span>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    </figure>
+  `;
+}
+
 function fileName(path) {
   return String(path).split("/").pop();
 }
@@ -213,6 +253,7 @@ function renderTaskList(container, tasks) {
               <span>${plural(task.rubricItems, "rubric item")}</span>
               <span>${formatNumber(task.rubricScore)} rubric points</span>
             </div>
+            ${renderRubricDistribution(task, { compact: true, caption: "Rubric weights" })}
           </div>
           <button class="open-task" type="button" data-task-id="${escapeHtml(task.taskId)}">Open</button>
         </article>
@@ -280,6 +321,10 @@ function openTask(taskId) {
         ${renderFiles("Reference files", task.referenceFiles)}
         ${renderFiles("Deliverable files", task.deliverableFiles)}
       </div>
+      <section class="dialog-section">
+        <h3>Rubric Weight Distribution</h3>
+        ${renderRubricDistribution(task)}
+      </section>
       <section class="dialog-section">
         <h3>Rubric Preview</h3>
         <ul class="rubric-list">
